@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Biofouling Ship Explorer</title>
+<meta name="claude:search" content="Interactive 3D wireframe container ship you can drag to rotate. Click Niche Areas, Hull, Cooling System or Propeller to see green biofouling grow on that part and count-up impact statistics. Similar to a marine biofouling explainer.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Michroma&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#ffffff;--fg:#0f172a;--mute:#64748b;--line:#e2e8f0;--acc:#1d4ed8;--green:#16a34a;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:Roboto,system-ui,-apple-system,"Segoe UI",sans-serif}
+#app{position:relative;display:flex;flex-direction:column;height:100%;min-height:520px;padding:4vh 0}
+#stage{position:relative;flex:1;min-height:50vh;touch-action:none;cursor:grab}
+canvas{display:block;width:100%;height:100%}
+.pin{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:1.5px solid #1e3a8a;background:rgba(255,255,255,.9);color:#0f172a;font-size:12px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .25s,box-shadow .25s;padding:0}
+.pin.on{background:var(--green);border-color:var(--green);color:#000;box-shadow:0 0 18px rgba(74,222,128,.7)}
+#stats{position:absolute;left:0;right:0;top:12px;display:flex;gap:24px;justify-content:space-around;padding:0 24px;pointer-events:none;flex-wrap:wrap}
+.stat{opacity:0;transform:translateY(8px);transition:opacity .5s,transform .5s;min-width:150px}
+#stats.show .stat{opacity:1;transform:none}
+#stats.show .stat:nth-child(2){transition-delay:.12s}
+#stats.show .stat:nth-child(3){transition-delay:.24s}
+.num{font-family:"Michroma",sans-serif;font-size:clamp(18px,2.6vw,40px);letter-spacing:.02em;font-weight:400;white-space:nowrap}
+.num i{font-style:normal;color:var(--acc);font-size:.4em;vertical-align:top;margin-left:4px}
+.lbl{color:var(--mute);font-size:14px;margin-top:4px}
+#tabs{display:flex;border-top:1px solid var(--line);margin:5vh 16px 0}
+#tabs button{flex:1;background:none;border:0;color:var(--mute);text-align:left;padding:14px 0;font:inherit;font-size:15px;cursor:pointer}
+#tabs button small{font-size:10px;margin-right:10px;opacity:.7}
+#tabs button.on{color:var(--fg)}
+#tabs button.on small{color:var(--green)}
+#hint{color:var(--mute);font-size:12px;padding:0 16px 14px}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="stage"><canvas id="c"></canvas><div id="stats"></div></div>
+  <div id="tabs"></div>
+  <div id="hint">Drag to rotate · Select a region to reveal biofouling distribution</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+var stage=document.getElementById('stage'),cv=document.getElementById('c');
+var renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(Math.max(devicePixelRatio,2),3));
+var scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(32,1,.1,100);
+camera.position.set(0,1.2,17);
+var ship=new THREE.Group();ship.position.y=-0.95;scene.add(ship);
+var D=1.5,W=1.25,L=5;
+function hw(t){var b=t<.18?Math.pow(t/.18,.6):1,s=t>.9?Math.sqrt(Math.max(0,1-(t-.9)/.14)):1;return W*Math.max(.04,Math.min(b,s))}
+function hd(t){return D*(t<.1?.6+4*t:1)}
+function pt(t,ph){return new THREE.Vector3(-L+t*2*L,-hd(t)*Math.sin(ph),hw(t)*Math.cos(ph))}
+var mat=new THREE.LineBasicMaterial({color:0x0f172a,transparent:true,opacity:.72});
+var dim=new THREE.LineBasicMaterial({color:0x1e3a8a,transparent:true,opacity:.42});
+var N=40,M=12,rings=[],i,j;
+for(i=0;i<=N;i++){var r0=[];for(j=0;j<=M;j++)r0.push(pt(i/N,Math.PI*j/M));rings.push(r0);
+ ship.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(r0.concat([r0[0]])),mat))}
+for(j=0;j<=M;j++){var p=[];for(i=0;i<=N;i++)p.push(rings[i][j]);ship.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(p),dim))}
+function box(w,h,d,x,y,z,m){var e=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(w,h,d)),m||dim);e.position.set(x,y,z);ship.add(e)}
+for(var b=0;b<7;b++)for(var r=0;r<3;r++)for(var h=0;h<4;h++){if(b>=5&&h>2)continue;box(.95,.38,.62,-3.9+b*1.0,.2+h*.38,-.72+r*.72)}
+box(1.3,2.0,2.2,3.7,1.0,0,mat);box(.9,.7,1.6,3.7,2.35,0,mat);box(.5,.4,.5,3.7,2.9,0,mat);box(.5,.7,.5,4.2,.4,.9,dim);
+ship.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(3.7,3.1,0),new THREE.Vector3(3.7,4.1,0)]),mat));
+for(var k=0;k<4;k++){var bl=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(.08,.9,.3)),mat);bl.position.set(0,.45,0);var pv=new THREE.Group();pv.position.set(5.2,-1.0,0);pv.rotation.x=k*Math.PI/2;pv.add(bl);ship.add(pv)}
+box(.1,1.2,.7,5.0,-.9,0,mat);
+
+// ===== 动态海浪网格（围绕吃水线，自然淡入纯黑背景） =====
+var WATER_Y=-0.35,GX=44,GZ=24,SEA_X=11.5,SEA_Z=6.2;
+var gxPts=GX+1,gzPts=GZ+1;
+var gridX=new Float32Array(gxPts*gzPts);
+var gridZ=new Float32Array(gxPts*gzPts);
+var gridFade=new Float32Array(gxPts*gzPts);
+var gridY=new Float32Array(gxPts*gzPts);
+
+for(var iz=0;iz<gzPts;iz++){
+  for(var ix=0;ix<gxPts;ix++){
+    var idx=iz*gxPts+ix;
+    var x=-SEA_X+(ix/GX)*(SEA_X*2);
+    var z=-SEA_Z+(iz/GZ)*(SEA_Z*2);
+    gridX[idx]=x;
+    gridZ[idx]=z;
+    // 边缘椭圆淡出，避免出现生硬的矩形边界
+    var rx=x/SEA_X,rz=z/SEA_Z;
+    var edge=Math.max(0,1-(rx*rx+rz*rz));
+    edge=Math.pow(edge,1.2);
+    // 船体内部区域隐藏，防止海浪线条穿模
+    var inside=0;
+    if(x>-L-0.1&&x<L+0.1){
+      var tHull=(x+L)/(2*L);
+      var hullW=hw(Math.max(0,Math.min(1,tHull)));
+      if(Math.abs(z)<hullW*0.92)inside=1;
+    }
+    gridFade[idx]=inside?0:edge;
+  }
+}
+
+var segCount=(gzPts*GX)+(gxPts*GZ);
+var wavePos=new Float32Array(segCount*2*3);
+var waveCol=new Float32Array(segCount*2*3);
+var waveGeo=new THREE.BufferGeometry();
+waveGeo.setAttribute('position',new THREE.BufferAttribute(wavePos,3));
+waveGeo.setAttribute('color',new THREE.BufferAttribute(waveCol,3));
+var waveMat=new THREE.LineBasicMaterial({
+  vertexColors:true,
+  transparent:true,
+  opacity:.55,
+  blending:THREE.AdditiveBlending,
+  depthWrite:false
+});
+var waveLines=new THREE.LineSegments(waveGeo,waveMat);
+ship.add(waveLines);
+
+function updateWaves(t){
+  // 波浪沿 +X 方向（船头 -> 船尾）推进，表现船向前航行
+  for(var idx=0;idx<gxPts*gzPts;idx++){
+    var x=gridX[idx],z=gridZ[idx];
+    var w1=Math.sin(x*0.75-t*2.4+z*0.35)*0.11;
+    var w2=Math.cos(x*1.35-t*3.1-z*0.75)*0.055;
+    var w3=Math.sin(z*1.2+t*1.4)*0.035;
+    // 船体吃水线附近微微激起波峰
+    var nearHull=Math.exp(-Math.pow(Math.max(0,Math.abs(z)-1.25),2)*0.9)*Math.exp(-Math.pow(x/6.5,2));
+    var bowWave=Math.sin(x*2.2-t*4.2)*0.05*nearHull;
+    gridY[idx]=WATER_Y+w1+w2+w3+bowWave;
+  }
+  var ptr=0;
+  function writeSeg(a,b){
+    var fa=gridFade[a],fb=gridFade[b];
+    if(fa===0&&fb===0){
+      wavePos[ptr]=wavePos[ptr+1]=wavePos[ptr+2]=0;
+      wavePos[ptr+3]=wavePos[ptr+4]=wavePos[ptr+5]=0;
+      waveCol[ptr]=waveCol[ptr+1]=waveCol[ptr+2]=0;
+      waveCol[ptr+3]=waveCol[ptr+4]=waveCol[ptr+5]=0;
+      ptr+=6;
+      return;
+    }
+    var ya=gridY[a],yb=gridY[b];
+    wavePos[ptr]=gridX[a];wavePos[ptr+1]=ya;wavePos[ptr+2]=gridZ[a];
+    wavePos[ptr+3]=gridX[b];wavePos[ptr+4]=yb;wavePos[ptr+5]=gridZ[b];
+    // 波峰偏电光蓝，波谷偏深紫蓝
+    var ha=Math.max(0,Math.min(1,(ya-WATER_Y+0.18)/0.36));
+    var hb=Math.max(0,Math.min(1,(yb-WATER_Y+0.18)/0.36));
+    waveCol[ptr]=(0.16+0.18*ha)*fa;
+    waveCol[ptr+1]=(0.22+0.42*ha)*fa;
+    waveCol[ptr+2]=(0.65+0.35*ha)*fa;
+    waveCol[ptr+3]=(0.16+0.18*hb)*fb;
+    waveCol[ptr+4]=(0.22+0.42*hb)*fb;
+    waveCol[ptr+5]=(0.65+0.35*hb)*fb;
+    ptr+=6;
+  }
+  for(var iz=0;iz<gzPts;iz++){
+    for(var ix=0;ix<GX;ix++)writeSeg(iz*gxPts+ix,iz*gxPts+ix+1);
+  }
+  for(var ix=0;ix<gxPts;ix++){
+    for(var iz=0;iz<GZ;iz++)writeSeg(iz*gxPts+ix,(iz+1)*gxPts+ix);
+  }
+  waveGeo.attributes.position.needsUpdate=true;
+  waveGeo.attributes.color.needsUpdate=true;
+}
+
+// ===== 船首破浪 & 船尾 V 形航迹粒子 =====
+var WCNT=260;
+var wakePos=new Float32Array(WCNT*3);
+var wakeData=[];
+for(var k=0;k<WCNT;k++){
+  wakeData.push({
+    u:Math.random(),
+    side:k%5===0?0:(k%2===0?1:-1), // 20% 船尾螺旋桨尾流，80% 船首两侧破浪
+    speed:0.0022+Math.random()*0.0022,
+    jitter:(Math.random()-0.5)*0.45,
+    spread:0.65+Math.random()*0.9
+  });
+}
+var wakeGeo=new THREE.BufferGeometry();
+wakeGeo.setAttribute('position',new THREE.BufferAttribute(wakePos,3));
+var wakeMat=new THREE.PointsMaterial({
+  color:0x7dd3fc,
+  size:0.08,
+  transparent:true,
+  opacity:0.55,
+  blending:THREE.AdditiveBlending,
+  depthWrite:false
+});
+var wakePts=new THREE.Points(wakeGeo,wakeMat);
+ship.add(wakePts);
+
+function updateWake(t){
+  for(var k=0;k<WCNT;k++){
+    var d=wakeData[k];
+    d.u+=d.speed;
+    if(d.u>1)d.u-=1;
+    var x,z,y;
+    if(d.side===0){
+      // 船尾中心螺旋桨尾流
+      x=5.0+d.u*6.2;
+      z=d.jitter*(0.5+d.u*1.8);
+    }else{
+      // 从船头 (-4.8) 沿船舷向后扩散的 V 形航迹
+      x=-4.8+d.u*16.0;
+      var tHull=Math.max(0,Math.min(1,(x+L)/(2*L)));
+      var baseW=x<L?hw(tHull)+0.12:hw(1)+0.12;
+      var vExpand=Math.max(0,(x+4.8)/16.0)*2.4*d.spread;
+      z=d.side*(baseW+vExpand*0.65)+d.jitter*0.35;
+    }
+    y=WATER_Y+Math.sin(x*0.85-t*2.8+z*0.5)*0.09+0.03;
+    wakePos[k*3]=x;
+    wakePos[k*3+1]=y;
+    wakePos[k*3+2]=z;
+  }
+  wakeGeo.attributes.position.needsUpdate=true;
+}
+
+var yaw=-.35,pitch=.18,drag=false,pan=false,lx=0,ly=0;
+stage.addEventListener('mousedown',function(e){if(e.button===1)e.preventDefault()});
+stage.addEventListener('pointerdown',function(e){
+  if(e.button===1){e.preventDefault();pan=true}
+  else if(e.button===0){drag=true}
+  else return;
+  lx=e.clientX;ly=e.clientY;stage.setPointerCapture(e.pointerId);
+});
+stage.addEventListener('pointermove',function(e){
+  if(!drag&&!pan)return;
+  var dx=e.clientX-lx,dy=e.clientY-ly;
+  if(pan){
+    var s=camera.position.z*.001;
+    ship.position.x+=dx*s;
+    ship.position.y-=dy*s;
+  }else if(drag){
+    yaw+=dx*.008;
+    pitch=Math.max(-.5,Math.min(.8,pitch+dy*.006));
+  }
+  lx=e.clientX;ly=e.clientY;
+});
+stage.addEventListener('pointerup',function(){drag=false;pan=false});
+stage.addEventListener('pointercancel',function(){drag=false;pan=false});
+var regions=[
+ {n:'Niche Areas',pin:new THREE.Vector3(-4.3,-.7,0),x:[-4.9,-3.7],ph:[.4,2.7],cnt:260},
+ {n:'Hull',pin:new THREE.Vector3(.4,-.8,1.15),x:[-3.5,2.3],ph:[.6,2.5],cnt:1400,stats:[[10,55,'%',0,'Fuel Consumption and Carbon Emissions'],[3,14,'%',0,'Reduced Speed'],[6,12,' months',0,'Additional Hull Cleaning']]},
+ {n:'Cooling System',pin:new THREE.Vector3(3.2,-.7,1.0),x:[2.4,4.3],ph:[.5,2.6],cnt:520,stats:[[10,30,'%',0,'Flow loss in the piping system'],[5,15,'%',0,'Reduced capacity operation of the main unit'],[.5,1.5,'%',1,'Additional fuel consumption']]},
+ {n:'Propeller',pin:new THREE.Vector3(5.1,-1.0,.2),x:[4.8,5.5],ph:[0,0],cnt:200,prop:true}
+];
+var tabs=document.getElementById('tabs'),stats=document.getElementById('stats'),cur=-1,t0=0,nums=[];
+regions.forEach(function(r,i){
+ var pn=document.createElement('button');pn.className='pin';pn.textContent='0'+(i+1);stage.appendChild(pn);r.el=pn;pn.onclick=function(e){e.stopPropagation();sel(i)};
+ pn.addEventListener('pointerdown',function(e){e.stopPropagation()});
+ var tb=document.createElement('button');tb.innerHTML='<small>0'+(i+1)+'</small>'+r.n;tb.onclick=function(){sel(i)};tabs.appendChild(tb);r.tab=tb;
+ var pos=new Float32Array(r.cnt*3);
+ for(var k=0;k<r.cnt;k++){var v;
+  if(r.prop){var a=Math.random()*6.28,rr=Math.random()*.9;v=new THREE.Vector3(5.0+Math.random()*.5,-1.0+Math.cos(a)*rr,Math.sin(a)*rr)}
+  else{var t=(r.x[0]+L+Math.random()*(r.x[1]-r.x[0]))/(2*L),ph=r.ph[0]+Math.random()*(r.ph[1]-r.ph[0]);v=pt(t,ph);v.multiplyScalar(1.03);v.x+=(Math.random()-.5)*.12;v.y+=(Math.random()-.5)*.12;v.z+=(Math.random()-.5)*.12}
+  pos.set([v.x,v.y,v.z],k*3)}
+ var g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setDrawRange(0,0);
+ r.pts=new THREE.Points(g,new THREE.PointsMaterial({color:0x4ade80,size:.11,transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false}));
+ r.pts.visible=false;ship.add(r.pts)});
+function fmt(v,d){return d?v.toFixed(d):String(Math.round(v))}
+function sel(i){
+ if(cur>=0){regions[cur].pts.visible=false;regions[cur].el.classList.remove('on');regions[cur].tab.classList.remove('on')}
+ cur=i;var r=regions[i];r.el.classList.add('on');r.tab.classList.add('on');r.pts.visible=true;t0=performance.now();
+ stats.classList.remove('show');stats.innerHTML='';nums=[];
+ if(r.stats){r.stats.forEach(function(s){var d=document.createElement('div');d.className='stat';d.innerHTML='<div class="num"><span></span><i>↗</i></div><div class="lbl">'+s[4]+'</div>';stats.appendChild(d);nums.push({el:d.querySelector('span'),s:s})});
+  void stats.offsetWidth;stats.classList.add('show')}}
+function resize(){var w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();camera.position.z=w/h<1.4?23:16.8}
+  addEventListener('resize',resize);resize();
+var tmp=new THREE.Vector3();
+function loop(now){requestAnimationFrame(loop);
+ var tSec=now*0.001;
+ if(!drag)yaw+=.0015;
+ updateWaves(tSec);
+ updateWake(tSec);
+ ship.rotation.y=yaw;
+ ship.rotation.x=pitch+Math.sin(tSec*1.1)*0.012;
+ ship.rotation.z=Math.cos(tSec*0.9)*0.01;
+ ship.updateMatrixWorld(true);
+ var w=stage.clientWidth,h=stage.clientHeight;
+ regions.forEach(function(r){tmp.copy(r.pin).applyMatrix4(ship.matrixWorld).project(camera);r.el.style.left=((tmp.x+1)/2*w)+'px';r.el.style.top=((1-tmp.y)/2*h)+'px'});
+ if(cur>=0){var r=regions[cur],p=Math.min(1,(now-t0)/1800),e=1-Math.pow(1-p,3);
+  r.pts.geometry.setDrawRange(0,Math.floor(r.cnt*e));
+  r.pts.material.size=.1+.04*Math.sin(now/300)+.05*e;r.pts.material.opacity=.7+.25*Math.sin(now/450);
+  var q=Math.min(1,(now-t0)/1400),qe=1-Math.pow(1-q,3);
+  nums.forEach(function(n){var s=n.s;n.el.textContent=fmt(s[0]*qe,s[3])+'-'+fmt(s[1]*qe,s[3])+s[2]})}
+ renderer.render(scene,camera)}
+requestAnimationFrame(loop);
+sel(1);
+})();
+</script>
+</body>
+</html>

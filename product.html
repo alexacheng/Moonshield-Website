@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CAVI-SHIELD | Moonshield</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Michroma&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --grid-line: rgba(15, 23, 42, 0.24);
+    --grid-line-dark: rgba(255, 255, 255, 0.26);
+    --bg: #ffffff;
+    --fg: #0f172a;
+    --mute: #64748b;
+    --placeholder: #e5e7eb;
+    --violet: #c4b5fd;
+    /* 与主页面 index.html 完全一致的版心宽度 */
+    --container-w: min(1380px, calc(100% - 112px));
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: "Roboto", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    overflow-x: clip;
+  }
+
+  /* ===== 1. 顶部菜单栏：与主页面 index.html 完全一致 ===== */
+  header.top {
+    width: 100%;
+    background: #000000;
+    color: #ffffff;
+    border-bottom: 1px solid var(--grid-line-dark);
+  }
+
+  .top-in {
+    width: var(--container-w);
+    margin: 0 auto;
+    min-height: 76px;
+    padding: 18px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .logo {
+    font-family: "Roboto", system-ui, -apple-system, sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: #ffffff;
+    text-decoration: none;
+    letter-spacing: -0.01em;
+  }
+
+  header.top nav {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    font-size: 13px;
+  }
+
+  header.top nav a {
+    color: rgba(255, 255, 255, 0.85);
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+
+  header.top nav a:hover {
+    color: #ffffff;
+  }
+
+  #lang span {
+    color: rgba(255, 255, 255, 0.55);
+    transition: color 0.2s ease;
+  }
+
+  #lang span.on {
+    color: #ffffff;
+    font-weight: 500;
+  }
+
+  header.top .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #ffffff;
+    color: #0f172a;
+    border: 1px solid #ffffff;
+    padding: 10px 24px;
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background-color 0.22s ease, color 0.22s ease, border-color 0.22s ease;
+  }
+
+  header.top .btn:hover {
+    background: var(--violet);
+    color: #ffffff;
+    border-color: var(--violet);
+  }
+
+  /* ===== 2. 全屏横线 + 两侧等宽留白的居中网格容器 ===== */
+  .band {
+    width: 100%;
+    border-bottom: 1px solid var(--grid-line);
+  }
+
+  .grid-frame {
+    width: var(--container-w);
+    margin: 0 auto;
+    border-left: 1px solid var(--grid-line);
+    border-right: 1px solid var(--grid-line);
+  }
+
+  .back-bar .grid-frame {
+    padding: 36px 36px 24px;
+  }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    color: var(--mute);
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: color 0.2s ease;
+  }
+
+  .back-link:hover {
+    color: var(--fg);
+  }
+
+  /* ===== 3. 主产品展示区 ===== */
+  .product-grid {
+    display: grid;
+    grid-template-columns: 180px 1fr 340px;
+  }
+
+  .thumbs {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 20px;
+    border-right: 1px solid var(--grid-line);
+  }
+
+  .thumb {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    background: var(--placeholder);
+    border: 1px solid transparent;
+    cursor: pointer;
+    overflow: hidden;
+    padding: 0;
+    transition: border-color 0.2s ease;
+  }
+
+  .thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .thumb.on, .thumb:hover {
+    border-color: #7c3aed;
+  }
+
+  .main-stage {
+    padding: 20px;
+    border-right: 1px solid var(--grid-line);
+    display: flex;
+    align-items: stretch;
+  }
+
+  .main-img-box {
+    width: 100%;
+    min-height: 580px;
+    background: var(--placeholder);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .main-img-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .buy-panel {
+    padding: 36px 32px 40px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .crumb {
+    font-size: 12px;
+    color: var(--mute);
+    margin-bottom: 14px;
+  }
+
+  .buy-panel h1 {
+    font-family: "Michroma", sans-serif;
+    font-size: 24px;
+    font-weight: 400;
+    margin: 0 0 14px;
+    letter-spacing: 0.02em;
+    color: var(--fg);
+  }
+
+  .price {
+    font-size: 14px;
+    color: var(--fg);
+    margin: 0;
+  }
+
+  .ship-note {
+    font-size: 13px;
+    color: var(--fg);
+    margin: 0 0 18px;
+  }
+
+  .cart-btn {
+    display: inline-block;
+    background: #ffffff;
+    color: #0f172a;
+    border: 1px solid #0f172a;
+    padding: 13px 28px;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background-color 0.22s ease, color 0.22s ease, border-color 0.22s ease;
+  }
+
+  .cart-btn:hover {
+    background: var(--violet);
+    color: #ffffff;
+    border-color: var(--violet);
+  }
+
+  /* ===== 4. 中间留白过渡带 ===== */
+  .spacer-band .grid-frame {
+    height: 140px;
+  }
+
+  /* ===== 5. Overview 详情区 ===== */
+  .overview-grid {
+    display: grid;
+    grid-template-columns: 340px 1fr;
+  }
+
+  .overview-text {
+    padding: 48px 36px;
+    border-right: 1px solid var(--grid-line);
+  }
+
+  .overview-text h2 {
+    font-family: "Michroma", sans-serif;
+    font-size: 18px;
+    font-weight: 400;
+    margin: 0 0 18px;
+    color: var(--fg);
+  }
+
+  .overview-text p {
+    font-size: 13px;
+    line-height: 1.75;
+    color: var(--mute);
+    margin: 0;
+  }
+
+  .overview-media {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .media-box {
+    width: 100%;
+    min-height: 460px;
+    background: var(--placeholder);
+    overflow: hidden;
+  }
+
+  .media-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  /* ===== 6. 底部黑色联系区与页脚：与主页面 index.html 完全一致 ===== */
+  .cta {
+    width: 100%;
+    background: #000000;
+    color: #ffffff;
+    border-top: 1px solid var(--grid-line-dark);
+  }
+
+  .cta__in {
+    width: var(--container-w);
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-left: 1px solid var(--grid-line-dark);
+    border-right: 1px solid var(--grid-line-dark);
+  }
+
+  .cta__in > div:first-child {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 360px;
+    padding: 64px 48px;
+  }
+
+  .cta__in > div:nth-child(2) {
+    border-left: 1px solid var(--grid-line-dark);
+    padding: 0;
+    display: flex;
+  }
+
+  .cta h2 {
+    font-family: "Michroma", sans-serif;
+    font-size: 24px;
+    font-weight: 400;
+    margin: 0 0 12px;
+    color: #ffffff;
+  }
+
+  .cta p {
+    color: rgba(255, 255, 255, 0.78);
+    font-size: 14px;
+    margin: 0 0 28px;
+  }
+
+  .cta .btn {
+    display: inline-block;
+    background: #ffffff;
+    color: #000000;
+    border: 1px solid #ffffff;
+    padding: 11px 28px;
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background-color 0.22s ease, color 0.22s ease, border-color 0.22s ease;
+  }
+
+  .cta .btn:hover {
+    background: var(--violet);
+    color: #ffffff;
+    border-color: var(--violet);
+  }
+
+  .cta .ph {
+    width: 100%;
+    height: 100%;
+    min-height: 360px;
+    background: #1f1f24;
+  }
+
+  .foot {
+    width: 100%;
+    background: #000000;
+    color: #ffffff;
+    border-top: 1px solid var(--grid-line-dark);
+  }
+
+  .foot-in {
+    width: var(--container-w);
+    margin: 0 auto;
+    border-left: 1px solid var(--grid-line-dark);
+    border-right: 1px solid var(--grid-line-dark);
+    padding: 44px 48px;
+    display: flex;
+    gap: 56px;
+    align-items: flex-start;
+  }
+
+  .foot p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.75;
+    color: rgba(255, 255, 255, 0.75);
+  }
+
+  @media (max-width: 1024px) {
+    :root { --container-w: calc(100% - 48px); }
+    .product-grid, .overview-grid, .cta__in { grid-template-columns: 1fr; }
+    .thumbs { flex-direction: row; border-right: none; border-bottom: 1px solid var(--grid-line); }
+    .main-stage, .overview-text { border-right: none; border-bottom: 1px solid var(--grid-line); }
+    .main-img-box { min-height: 360px; }
+    .cta__in > div:nth-child(2) { border-left: none; border-top: 1px solid var(--grid-line-dark); }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <a class="logo" href="index.html">Moonshield</a>
+    <nav>
+      <a href="#" id="lang"><span>中</span>/<span>Eng</span></a>
+      <a href="index.html#story" data-i18n="about">About Us</a>
+      <a class="btn" href="#contact" data-i18n="contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<section class="band back-bar">
+  <div class="grid-frame">
+    <a class="back-link" href="index.html#technology" data-i18n="back">< BACK</a>
+  </div>
+</section>
+
+<section class="band">
+  <div class="grid-frame product-grid">
+    <div class="thumbs" id="thumbs"></div>
+    <div class="main-stage">
+      <div class="main-img-box"><img id="mainImg" src="" alt=""></div>
+    </div>
+    <div class="buy-panel">
+      <div>
+        <div class="crumb" id="crumb">Home / CAVI-SHIELD 1</div>
+        <h1 id="pTitle">CAVI-SHIELD 1</h1>
+        <p class="price" id="pPrice">Price xxx</p>
+      </div>
+      <div>
+        <p class="ship-note" data-i18n="ship">Available to ship in 1-3 business days.</p>
+        <button class="cart-btn" type="button" data-i18n="cart">ADD TO CART</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band spacer-band">
+  <div class="grid-frame"></div>
+</section>
+
+<section class="band">
+  <div class="grid-frame overview-grid">
+    <div class="overview-text">
+      <h2 data-i18n="overview">Overview</h2>
+      <p id="pDesc">Select the vessel and share drawings; we return equipment selection, mounting plan and quotation.</p>
+    </div>
+    <div class="overview-media" id="overviewMedia">
+      <div class="media-box"></div>
+      <div class="media-box"></div>
+    </div>
+  </div>
+</section>
+
+<section class="cta" id="contact">
+  <div class="cta__in">
+    <div>
+      <h2 data-i18n="ctaTitle">See the real impact now.</h2>
+      <p data-i18n="ctaSub">Schedule a call with us.</p>
+      <a class="btn" href="mailto:YOUR_EMAIL@example.com" data-i18n="email">Email</a>
+    </div>
+    <div><div class="ph"></div></div>
+  </div>
+</section>
+
+<footer class="foot">
+  <div class="foot-in">
+    <b class="logo">Moonshield</b>
+    <p>Zhixin Science and Technology Building,<br>No. 158 Guangming Road, Pukou District, Nanjing, Jiangsu 211800,<br>China</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var PRODUCTS = {
+    "1": {
+      title: "CAVI-SHIELD 1",
+      price: "Price xxx",
+      imgs: ["images/cavi-shield-1.jpg", "images/cavi-shield-1.jpg", "images/cavi-shield-1.jpg"],
+      descEn: "Hydro Wave Series. Select the vessel and share drawings; we return equipment selection, mounting plan and quotation.",
+      descZh: "Hydro Wave 系列。选定船舶并提供图纸，我们将返回设备选型、安装方案和报价。"
+    },
+    "2": {
+      title: "CAVI-SHIELD 2",
+      price: "Price xxx",
+      imgs: ["images/cavi-shield-2.jpg", "images/cavi-shield-2.jpg", "images/cavi-shield-2.jpg"],
+      descEn: "Bulk Wave Series. Select the vessel and share drawings; we return equipment selection, mounting plan and quotation.",
+      descZh: "Bulk Wave 系列。选定船舶并提供图纸，我们将返回设备选型、安装方案和报价。"
+    }
+  };
+
+  var id = new URLSearchParams(location.search).get("id") || "1";
+  var p = PRODUCTS[id] || PRODUCTS["1"];
+
+  document.title = p.title + " | Moonshield";
+  document.getElementById("crumb").textContent = "Home / " + p.title;
+  document.getElementById("pTitle").textContent = p.title;
+  document.getElementById("pPrice").textContent = p.price;
+
+  var mainImg = document.getElementById("mainImg");
+  var thumbsEl = document.getElementById("thumbs");
+  mainImg.src = p.imgs[0];
+  p.imgs.forEach(function (src, idx) {
+    var btn = document.createElement("button");
+    btn.className = "thumb" + (idx === 0 ? " on" : "");
+    btn.innerHTML = '<img src="' + src + '" alt="">';
+    btn.onclick = function () {
+      mainImg.src = src;
+      thumbsEl.querySelectorAll(".thumb").forEach(function (t, i) { t.classList.toggle("on", i === idx); });
+    };
+    thumbsEl.appendChild(btn);
+  });
+
+  var I18N = {
+    en: { about: "About Us", contact: "Contact", back: "< BACK", ship: "Available to ship in 1-3 business days.", cart: "ADD TO CART", overview: "Overview", ctaTitle: "See the real impact now.", ctaSub: "Schedule a call with us.", email: "Email" },
+    zh: { about: "关于我们", contact: "联系我们", back: "< 返回", ship: "预计 1-3 个工作日内发货。", cart: "加入购物车", overview: "产品概览", ctaTitle: "立即见证真实成效。", ctaSub: "与我们预约一次沟通。", email: "邮件联系" }
+  };
+
+  var lang = "en", lb = document.getElementById("lang");
+  try { lang = localStorage.getItem("lang") || "en"; } catch (e) {}
+
+  function applyLang(l) {
+    lang = l === "zh" ? "zh" : "en";
+    try { localStorage.setItem("lang", lang); } catch (e) {}
+    document.querySelectorAll("[data-i18n]").forEach(function (el) {
+      el.textContent = I18N[lang][el.dataset.i18n];
+    });
+    document.getElementById("pDesc").textContent = lang === "zh" ? p.descZh : p.descEn;
+    if (lb) {
+      lb.children[0].classList.toggle("on", lang === "zh");
+      lb.children[1].classList.toggle("on", lang === "en");
+    }
+  }
+
+  if (lb) {
+    lb.addEventListener("click", function (e) {
+      e.preventDefault();
+      applyLang(lang === "zh" ? "en" : "zh");
+    });
+  }
+  applyLang(lang);
+})();
+</script>
+</body>
+</html>

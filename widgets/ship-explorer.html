@@ -25,11 +25,15 @@ canvas{display:block;width:100%;height:100%}
 .num{font-family:"Michroma",sans-serif;font-size:clamp(18px,2.6vw,40px);letter-spacing:.02em;font-weight:400;white-space:nowrap}
 .num i{font-style:normal;color:var(--acc);font-size:.4em;vertical-align:top;margin-left:4px}
 .lbl{color:var(--mute);font-size:14px;margin-top:4px}
-#tabs{display:flex;border-top:1px solid var(--line);margin:5vh 16px 0}
-#tabs button{flex:1;background:none;border:0;color:var(--mute);text-align:left;padding:14px 0;font:inherit;font-size:15px;cursor:pointer}
-#tabs button small{font-size:10px;margin-right:10px;opacity:.7}
+#tabs{display:flex;border-top:1px solid var(--line);margin:5vh 4px 0}
+#tabs button{flex:1;background:none;border:0;color:var(--mute);text-align:left;padding:14px 12px;font:inherit;font-size:15px;cursor:pointer;transition:background-color .22s ease,color .22s ease}
+#tabs button small{font-size:10px;margin-right:10px;opacity:.7;transition:color .22s ease}
 #tabs button.on{color:var(--fg)}
 #tabs button.on small{color:var(--green)}
+/* 鼠标悬停：整块选项背景变蓝，文字变白 */
+#tabs button:hover{background:var(--acc);color:#fff}
+#tabs button:hover small{color:#fff;opacity:1}
+#tabs button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
 #hint{color:var(--mute);font-size:12px;padding:0 16px 14px}
 </style>
 </head>

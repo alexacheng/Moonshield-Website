@@ -238,10 +238,10 @@ stage.addEventListener('pointermove',function(e){
 stage.addEventListener('pointerup',function(){drag=false;pan=false});
 stage.addEventListener('pointercancel',function(){drag=false;pan=false});
 var regions=[
- {n:'Niche Areas',pin:new THREE.Vector3(-4.3,-.7,0),x:[-4.9,-3.7],ph:[.4,2.7],cnt:260},
+ {n:'Niche Areas',pin:new THREE.Vector3(-4.3,-.7,0),x:[-4.9,-3.7],ph:[.4,2.7],cnt:260,stats:[[21,27,'%',0,'Share of wetted surface area that is niche areas on passenger, tug and fishing vessels'],[50,70,'%',0,'Ship-mediated invasive species introductions linked to biofouling']]},
  {n:'Hull',pin:new THREE.Vector3(.4,-.8,1.15),x:[-3.5,2.3],ph:[.6,2.5],cnt:1400,stats:[[10,55,'%',0,'Fuel Consumption and Carbon Emissions'],[3,14,'%',0,'Reduced Speed'],[6,12,' months',0,'Additional Hull Cleaning']]},
  {n:'Cooling System',pin:new THREE.Vector3(3.2,-.7,1.0),x:[2.4,4.3],ph:[.5,2.6],cnt:520,stats:[[10,30,'%',0,'Flow loss in the piping system'],[5,15,'%',0,'Reduced capacity operation of the main unit'],[.5,1.5,'%',1,'Additional fuel consumption']]},
- {n:'Propeller',pin:new THREE.Vector3(5.1,-1.0,.2),x:[4.8,5.5],ph:[0,0],cnt:200,prop:true}
+ {n:'Propeller',pin:new THREE.Vector3(5.1,-1.0,.2),x:[4.8,5.5],ph:[0,0],cnt:200,prop:true,stats:[[12,30,'%',0,'Propeller efficiency loss under severe fouling'],[10,26,'%',0,'Increase in propeller torque demand'],[1,8,'%',0,'Potential fuel savings from propeller polishing']]}
 ];
 var tabs=document.getElementById('tabs'),stats=document.getElementById('stats'),cur=-1,t0=0,nums=[];
 regions.forEach(function(r,i){
